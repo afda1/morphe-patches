@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.10.7",
+  "version": "2.11.0",
   "patches": [
     {
       "name": "120 refresh rate",
@@ -8720,7 +8720,7 @@
     },
     {
       "name": "Map theme",
-      "description": "Black or dark grey map by day and night. Menus keep their colours.",
+      "description": "Black, dark grey, Google Maps or Apple Maps map colours by day or night. Menus keep their colours.",
       "default": false,
       "category": null,
       "dependencies": [
@@ -8777,27 +8777,31 @@
         {
           "key": "day",
           "title": "Day map",
-          "description": "Black and dark grey use Waze's night colours.",
+          "description": "Black and dark grey use Waze's night colours; Google Maps and Apple Maps use their day colours.",
           "required": true,
           "type": "kotlin.String",
           "default": "black",
           "values": {
             "Stock": "stock",
             "Black": "black",
-            "Dark grey": "grey"
+            "Dark grey": "grey",
+            "Google Maps": "google",
+            "Apple Maps": "apple"
           }
         },
         {
           "key": "night",
           "title": "Night map",
-          "description": "Stock leaves it to Waze, or to Full black's Black night map.",
+          "description": "Stock leaves it to Waze, or to Full black's Black night map; Google Maps and Apple Maps use their night colours.",
           "required": true,
           "type": "kotlin.String",
           "default": "black",
           "values": {
             "Stock": "stock",
             "Black": "black",
-            "Dark grey": "grey"
+            "Dark grey": "grey",
+            "Google Maps": "google",
+            "Apple Maps": "apple"
           }
         }
       ]

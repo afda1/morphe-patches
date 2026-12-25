@@ -1,3 +1,9 @@
+## [2.11.0](https://github.com/afda1/morphe-patches/compare/v2.10.7...v2.11.0) (2026-12-25)
+
+### ✨ New Features
+
+* waze map theme gains Google Maps and Apple Maps map palettes for day and night (Waze only; menus, pins and editor colours stay Waze’s own)
+
 ## [2.10.7](https://github.com/bearinmindcat/morphe-patches/compare/v2.10.6...v2.10.7) (2026-12-24)
 
 ### 🐛 Bug Fixes

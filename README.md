@@ -7,14 +7,14 @@ I'll continue to support patches for apps I use & apps that I get requests for (
 
 Install Morphe Manager if you have not yet: https://morphe.software
 
-[Click here to add bearinmind patches to Morphe Manager](https://morphe.software/add-source?github=bearinmindcat/morphe-patches)
+[Click here to add bearinmind patches to Morphe Manager](https://morphe.software/add-source?github=afda1/morphe-patches)
 
 Select the app you want to patch inside Morphe Manager, follow all instructions shown.
 
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v2.10.7](https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;302 patches total
+> **[v2.11.0](https://github.com/afda1/morphe-patches/releases/tag/v2.11.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;302 patches total
 <details>
 <summary><img src="docs/icons/pin-google.png" width="20" height="20" align="top"> Google Maps&nbsp;&nbsp;-&gt;&nbsp;&nbsp;<img src="docs/icons/pin-ungoogled.png" width="20" height="20" align="top"> Ungoogled Maps&nbsp;&nbsp;•&nbsp;&nbsp;37 patches</summary>
 <br>
@@ -167,7 +167,7 @@ Select the app you want to patch inside Morphe Manager, follow all instructions 
 | [Hide Work shortcut](#hide-work-shortcut) | Removes the Work button when choosing a destination. |  |
 | [Hide ads](#hide-ads) | Removes sponsored pins, stop ads and ad tracking. |  |
 | [Map skin](#map-skin) | Bigger map labels, a wider arrow and a warm day background. | • Map labels: huge<br>• Map labels: big<br>• Map labels: medium<br>• Map labels: small<br>• Navigation arrow head width<br>• Day map background (hex) |
-| [Map theme](#map-theme) | Black or dark grey map by day and night. Menus keep their colours. | • Day map<br>• Night map |
+| [Map theme](#map-theme) | Black, dark grey, Google Maps or Apple Maps map colours by day or night. Menus keep their colours. | • Day map<br>• Night map |
 | [Navigation distances](#navigation-distances) | Android Auto heads-up distances and the traffic bar threshold. | • Android Auto heads-up, normal roads (m)<br>• Android Auto heads-up, freeways (m)<br>• Traffic bar: time in traffic (s) |
 | [No AI reporting](#no-ai-reporting) | Turns off Gemini voice reporting. |  |
 | [No Google Assistant](#no-google-assistant) | Removes Google Assistant from Waze. |  |
