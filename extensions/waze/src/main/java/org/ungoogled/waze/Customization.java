@@ -94,7 +94,7 @@ public final class Customization {
         LABELS.put("blackNightMap", new String[]{"Black night map",
                 "Pure black night map"});
         LABELS.put("mapTheme", new String[]{"Map theme",
-                "Dark map by day or night, menus unchanged"});
+                "Black, Google Maps or Apple Maps map colours"});
         LABELS.put("hideWork", new String[]{"Hide Work shortcut",
                 "No Work button when choosing a destination"});
         LABELS.put("speedLimitSign", new String[]{"Speed limit sign",
@@ -178,10 +178,10 @@ public final class Customization {
     private static final String FONT_HUGE = "SKIN_FONT_HUGE", FONT_BIG = "SKIN_FONT_BIG", FONT_MEDIUM = "SKIN_FONT_MEDIUM",
             FONT_SMALL = "SKIN_FONT_SMALL", ARROW_HEAD = "SKIN_ARROW_HEAD", DAY_BACKGROUND = "SKIN_DAY_BACKGROUND";
     private static final String PIN_SIZE = "PIN_SIZE";
-    /** Map theme's choices for the day and the night map (issue #126): stock, black or grey. */
+    /** Map theme's choices for the day and the night map (issue #126): stock, black, grey or a named palette. */
     private static final String MAP_THEME_DAY = "MAP_THEME_DAY", MAP_THEME_NIGHT = "MAP_THEME_NIGHT";
-    private static final String[] MAP_THEMES = {"stock", "black", "grey"};
-    private static final String[] MAP_THEME_NAMES = {"Stock", "Black", "Dark grey"};
+    private static final String[] MAP_THEMES = {"stock", "black", "grey", "google", "apple"};
+    private static final String[] MAP_THEME_NAMES = {"Stock", "Black", "Dark grey", "Google Maps", "Apple Maps"};
     /** Average speed zone bar's tolerance: a percentage of the limit, and at least this many km/h or mph. */
     static final String ZONE_TOLERANCE_PERCENT = "ZONE_TOLERANCE_PERCENT", ZONE_TOLERANCE_MIN = "ZONE_TOLERANCE_MIN";
     /** Where the zone bar goes on the phone's screen (issue #91). */
@@ -428,14 +428,16 @@ public final class Customization {
 
     /**
      * Waze reads its alert distances once, when it first needs one after starting, and keeps them until it is
-     * closed (issue #157): a change there is used after Shut off and reopening Waze.
+     * closed (issue #157): a change there is used after Shut off and reopening Waze. The map engine reads its
+     * skin at startup too, so a Map theme change is used on the next start.
      */
     private static void restartNote(String feature) {
-        if (!"alertDistances".equals(feature)) return;
+        String note = "alertDistances".equals(feature) ? "Shut off and reopen Waze to use the new distances"
+                : "mapTheme".equals(feature) ? "Shut off and reopen Waze to use the new map colours" : null;
+        if (note == null) return;
         try {
             Context c = context();
-            if (c != null) android.widget.Toast.makeText(c, "Shut off and reopen Waze to use the new distances",
-                    android.widget.Toast.LENGTH_LONG).show();
+            if (c != null) android.widget.Toast.makeText(c, note, android.widget.Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
             Log.w("UA", "Waze customization: note", t);
         }
@@ -641,9 +643,12 @@ public final class Customization {
      *
      * Only the map's skin is touched: Waze's menus, sheets and buttons are app resources, which Full black
      * changes and Map theme leaves alone. Who decides each map, first match wins:
-     *   day map:   Map theme's day choice when not Stock (Waze's night colours on black or dark grey), else Map
-     *              skin's day background, else Waze's own;
-     *   night map: Map theme's night choice when not Stock, else Full black's Black night map, else Waze's own.
+     *   day map:   Map theme's day choice when not Stock (black or dark grey: Waze's night colours on black or
+     *              dark grey; Google Maps or Apple Maps: that app's day palette), else Map skin's day background,
+     *              else Waze's own;
+     *   night map: Map theme's night choice when not Stock (black or dark grey: the background; Google Maps or
+     *              Apple Maps: that app's night palette), else Full black's Black night map, else Waze's own.
+     * A named palette rewrites the driving skin files only; the editor skins stay Waze's own.
      */
     private static final String SKIN_ASSETS = "res/skins/default/";
     private static final String[] SKIN_STRUCTURES = {"skin_structure.main.lua", "experiment/skin_structure.main.lua"};
@@ -654,11 +659,20 @@ public final class Customization {
     private static final String BLACK = "000000", DARK_GREY = "202124";
     private static boolean waitingForSkins;
 
-    /** A Map theme choice's background, or null for Stock (or Map theme switched off or not patched). */
-    private static String themeBackground(String name) {
-        if (!features().contains("mapTheme") || !on("mapTheme")) return null;
-        String v = string(name, "stock");
-        return "black".equals(v) ? BLACK : "grey".equals(v) ? DARK_GREY : null;
+    /** A Map theme choice's value, or stock when Map theme is switched off or not patched. */
+    private static String themeChoice(String name) {
+        if (!features().contains("mapTheme") || !on("mapTheme")) return "stock";
+        return string(name, "stock");
+    }
+
+    /** The background for a black or dark grey choice, or null for Stock and the named palettes. */
+    private static String themeBackground(String choice) {
+        return "black".equals(choice) ? BLACK : "grey".equals(choice) ? DARK_GREY : null;
+    }
+
+    /** The named palette for a Google Maps or Apple Maps choice, or null for Stock, black or dark grey. */
+    private static String namedTheme(String choice) {
+        return MapThemes.isNamed(choice) ? choice : null;
     }
 
     /** Rewrites Waze's skin copy for Map skin, Map theme and Black night map as they are set now. */
@@ -676,22 +690,42 @@ public final class Customization {
                 return;
             }
             boolean skin = skinPatched && on("mapSkin");
-            String day = themeBackground(MAP_THEME_DAY), night = themeBackground(MAP_THEME_NIGHT);
-            if (night == null && nightPatched && on("blackNightMap")) night = BLACK;
+            String dayChoice = themeChoice(MAP_THEME_DAY), nightChoice = themeChoice(MAP_THEME_NIGHT);
+            String dayNamed = namedTheme(dayChoice), nightNamed = namedTheme(nightChoice);
+            String dayHex = themeBackground(dayChoice), nightHex = themeBackground(nightChoice);
+            if (nightHex == null && nightNamed == null && nightPatched && on("blackNightMap")) nightHex = BLACK;
             int written = 0;
             if (skinPatched) for (String f : SKIN_STRUCTURES) written += rewrite(c, dir, f, f, skin ? 1 : 0, null);
             if (skinPatched || themePatched) {
                 for (int i = 0; i < SKIN_DAY.length; i++) {
-                    // A dark day map is Waze's night skin on the chosen background, in the day files.
-                    if (day != null) written += rewrite(c, dir, SKIN_DAY[i], SKIN_NIGHT[i], 3, day);
-                    else written += rewrite(c, dir, SKIN_DAY[i], SKIN_DAY[i], skin ? 2 : 0, null);
+                    boolean editor = (i & 1) == 1;
+                    if (dayNamed != null) {
+                        // A named palette paints the driving skin; the editor keeps Waze's own colours.
+                        written += editor ? rewrite(c, dir, SKIN_DAY[i], SKIN_DAY[i], 0, null)
+                                : rewrite(c, dir, SKIN_DAY[i], SKIN_DAY[i], 4, null, MapThemes.palette(dayNamed, false));
+                    } else if (dayHex != null) {
+                        // A dark day map is Waze's night skin on the chosen background, in the day files.
+                        written += rewrite(c, dir, SKIN_DAY[i], SKIN_NIGHT[i], 3, dayHex);
+                    } else {
+                        written += rewrite(c, dir, SKIN_DAY[i], SKIN_DAY[i], skin ? 2 : 0, null);
+                    }
                 }
             }
             if (nightPatched || themePatched) {
-                for (String f : SKIN_NIGHT) written += rewrite(c, dir, f, f, night != null ? 3 : 0, night);
+                for (int i = 0; i < SKIN_NIGHT.length; i++) {
+                    boolean editor = (i & 1) == 1;
+                    if (nightNamed != null) {
+                        written += editor ? rewrite(c, dir, SKIN_NIGHT[i], SKIN_NIGHT[i], 0, null)
+                                : rewrite(c, dir, SKIN_NIGHT[i], SKIN_NIGHT[i], 4, null, MapThemes.palette(nightNamed, true));
+                    } else {
+                        written += rewrite(c, dir, SKIN_NIGHT[i], SKIN_NIGHT[i], nightHex != null ? 3 : 0, nightHex);
+                    }
+                }
             }
             Log.i("UA", "Waze customization: map skin " + (skinPatched ? (skin ? "on" : "off") : "-") + ", day map "
-                    + (day != null ? day : skin ? "map skin" : "stock") + ", night map " + (night != null ? night : "stock")
+                    + (dayNamed != null ? dayNamed + " palette" : dayHex != null ? dayHex : skin ? "map skin" : "stock")
+                    + ", night map "
+                    + (nightNamed != null ? nightNamed + " palette" : nightHex != null ? nightHex : "stock")
                     + ", " + written + " skin files written");
         } catch (Throwable t) {
             Log.w("UA", "Waze customization: map skin", t);
@@ -831,11 +865,17 @@ public final class Customization {
         t.start();
     }
 
+    private static int rewrite(Context c, File dir, String file, String from, int how, String hex) {
+        return rewrite(c, dir, file, from, how, hex, null);
+    }
+
     /**
      * [file] of the copy rewritten from the APK's original [from]: [how] 0 = as it is, 1 = Map skin's label sizes
-     * and arrow head, 2 = Map skin's day background, 3 = the background [hex]. 1 when it was written.
+     * and arrow head, 2 = Map skin's day background, 3 = the background [hex], 4 = the named [palette]. 1 when it
+     * was written.
      */
-    private static int rewrite(Context c, File dir, String file, String from, int how, String hex) {
+    private static int rewrite(Context c, File dir, String file, String from, int how, String hex,
+                               Map<String, String> palette) {
         try {
             String original;
             try (InputStream in = c.getAssets().open(SKIN_ASSETS + from)) {
@@ -845,6 +885,7 @@ public final class Customization {
             if (how == 1) text = structure(original);
             else if (how == 2) text = background(original, skinString(DAY_BACKGROUND, "EBE7DD"));
             else if (how == 3) text = background(original, hex);
+            else if (how == 4) text = MapThemes.apply(original, palette);
             File out = new File(dir, file);
             if (out.isFile()) {
                 try (InputStream in = new FileInputStream(out)) {
